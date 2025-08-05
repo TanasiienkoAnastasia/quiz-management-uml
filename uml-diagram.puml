@@ -1,0 +1,139 @@
+@startuml
+title UML Diagram for LMS Quiz Management System
+
+' ===========================
+' ENUMERATIONS
+' ===========================
+enum QuestionStatus {
+  draft
+  active
+  flagged
+  archived
+}
+
+enum QuizStatus {
+  draft
+  active
+  archived
+}
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  MATCHING
+  FILL_THE_GAPS
+  ORDERING
+  MARK_BAD_PARTS
+  TEXT_LONG
+  PRACTICAL_CODE
+  FIX_THE_CODE
+}
+
+enum MediaType {
+  image
+  audio
+  video
+  document
+}
+
+' ===========================
+' CORE DOMAIN
+' ===========================
+class QuestionCategory {
+  +id: int
+  +name: string
+  +parentCategoryId: int
+}
+
+class Question {
+  +id: int
+  +text: string
+  +status: QuestionStatus
+  +createdAt: datetime
+  +updatedAt: datetime
+}
+
+class QuestionVersion {
+  +id: int
+  +questionId: int
+  +versionNumber: int
+  +createdAt: datetime
+}
+
+class QuestionContent {
+  +id: int
+  +questionId: int
+  +mediaReferences: MediaReference[]
+  +questionType: QuestionType
+  +contentText: string
+  +version: int
+  +createdAt: datetime
+  +updatedAt: datetime
+}
+
+class MediaReference {
+  +id: int
+  +mediaType: MediaType
+  +mediaPath: string
+  +description: string
+}
+
+class QuestionInstance {
+  +id: int
+  +questionId: int
+  +instanceId: string
+  +status: QuestionStatus
+  +assignedTo: string
+  +assignedAt: datetime
+}
+
+' ===========================
+' QUIZ & SUBMISSION
+' ===========================
+class Quiz {
+  +id: int
+  +title: string
+  +description: string
+  +status: QuizStatus
+  +timeLimitMinutes: int
+  +createdAt: datetime
+  +updatedAt: datetime
+}
+
+class QuizQuestion {
+  +id: int
+  +quizId: int
+  +questionInstanceId: int
+  +order: int
+}
+
+class Submission {
+  +id: int
+  +quizId: int
+  +studentId: string
+  +submittedAt: datetime
+}
+
+class Answer {
+  +id: int
+  +submissionId: int
+  +questionInstanceId: int
+  +answerData: string
+  +score: float
+}
+
+' ===========================
+' RELATIONSHIPS
+' ===========================
+QuestionCategory "1" --> "0..*" Question
+Question "1" --> "0..*" QuestionVersion
+QuestionVersion "1" --> "1" QuestionContent
+QuestionContent "0..*" --> "0..*" MediaReference
+Question "1" --> "0..*" QuestionInstance
+Quiz "1" --> "0..*" QuizQuestion
+QuizQuestion "1" --> "1" QuestionInstance
+Quiz "1" --> "0..*" Submission
+Submission "1" --> "0..*" Answer
+Answer "1" --> "1" QuestionInstance
+
+@enduml
